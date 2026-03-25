@@ -61,6 +61,26 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        {/* Manage Section */}
+        <View className="flex-row" style={{ gap: 10 }}>
+          <Pressable
+            className="flex-1 bg-white rounded-xl py-4 items-center border border-stone-200"
+            style={{ gap: 6 }}
+            onPress={() => router.push("/recurring")}
+          >
+            <Ionicons name="repeat-outline" size={22} color="#F97316" />
+            <Text className="font-sans-medium text-sm text-stone-900">Recurring</Text>
+          </Pressable>
+          <Pressable
+            className="flex-1 bg-white rounded-xl py-4 items-center border border-stone-200"
+            style={{ gap: 6 }}
+            onPress={() => router.push("/goals")}
+          >
+            <Ionicons name="flag-outline" size={22} color="#F97316" />
+            <Text className="font-sans-medium text-sm text-stone-900">Goals</Text>
+          </Pressable>
+        </View>
+
         {/* Accounts Section */}
         <View>
           <View className="flex-row items-center justify-between mb-2">

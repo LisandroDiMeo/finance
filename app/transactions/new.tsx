@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useSQLiteContext } from "expo-sqlite";
 import { useTransactions } from "@/src/hooks/useTransactions";
 import { useAccountStore } from "@/src/stores/accountStore";
+import { useBudgetStore } from "@/src/stores/budgetStore";
 import { TransactionForm } from "@/src/components/transactions/TransactionForm";
 import * as categoryRepo from "@/src/db/repositories/categoryRepo";
 import type { Category, TransactionType } from "@/src/types";
@@ -34,8 +35,9 @@ export default function NewTransactionScreen() {
         amount: data.amount,
         tags: data.tags,
       });
-      // Reload accounts to get updated balances
+      // Reload accounts and budgets to get updated balances
       useAccountStore.getState().loadAccounts(db);
+      useBudgetStore.getState().loadBudgets(db);
       router.back();
     } catch (e) {
       Alert.alert("Error", (e as Error).message);
