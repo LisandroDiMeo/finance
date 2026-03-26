@@ -6,6 +6,7 @@ import type {
   UpdateRecurringInput,
 } from "@/src/types";
 import * as recurringRepo from "@/src/db/repositories/recurringRepo";
+import { todayISO } from "@/src/utils/date";
 import { useTransactionStore } from "./transactionStore";
 import { useAccountStore } from "./accountStore";
 
@@ -72,6 +73,8 @@ export const useRecurringStore = create<RecurringState & RecurringActions>(
 
     addRecurring: async (db, input) => {
       await recurringRepo.createRecurring(db, input);
+      // Process immediately so rules with next_date <= today materialize now
+      await get().processRecurring(db, todayISO());
       await get().loadRecurring(db);
       await get().loadUpcoming(db);
       await get().loadMonthlyTotal(db);

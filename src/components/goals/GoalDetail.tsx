@@ -13,9 +13,10 @@ interface GoalDetailProps {
   onContribute: () => void;
   onWithdraw: () => void;
   onDelete: () => void;
+  linkedAccountName?: string;
 }
 
-export function GoalDetail({ goal, onContribute, onWithdraw, onDelete }: GoalDetailProps) {
+export function GoalDetail({ goal, onContribute, onWithdraw, onDelete, linkedAccountName }: GoalDetailProps) {
   const progress =
     goal.target_amount > 0 ? goal.current_amount / goal.target_amount : 0;
   const isCompleted = goal.current_amount >= goal.target_amount;
@@ -97,6 +98,20 @@ export function GoalDetail({ goal, onContribute, onWithdraw, onDelete }: GoalDet
             <Text className="font-sans-medium text-sm text-stone-900">
               {formatDate(goal.target_date)}
             </Text>
+          </View>
+        )}
+
+        {linkedAccountName && (
+          <View className="flex-row justify-between py-2 border-b border-stone-100">
+            <Text className="font-sans text-sm text-stone-500">
+              Funded From
+            </Text>
+            <View className="flex-row items-center">
+              <Ionicons name="wallet-outline" size={14} color="#F97316" style={{ marginRight: 4 }} />
+              <Text className="font-sans-medium text-sm text-stone-900">
+                {linkedAccountName}
+              </Text>
+            </View>
           </View>
         )}
 

@@ -1,5 +1,6 @@
 import { View, Text, Pressable } from "react-native";
 import { useState, useEffect } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Modal } from "@/src/components/ui/Modal";
 import { Button } from "@/src/components/ui/Button";
 import { AmountInput } from "@/src/components/ui/AmountInput";
@@ -15,6 +16,8 @@ interface ContributionModalProps {
   initialMode?: "add" | "withdraw";
   onContribute: (amount: number) => Promise<void>;
   onWithdraw: (amount: number) => Promise<void>;
+  linkedAccountName?: string;
+  linkedAccountBalance?: number;
 }
 
 export function ContributionModal({
@@ -24,6 +27,8 @@ export function ContributionModal({
   initialMode = "add",
   onContribute,
   onWithdraw,
+  linkedAccountName,
+  linkedAccountBalance,
 }: ContributionModalProps) {
   const [mode, setMode] = useState<"add" | "withdraw">(initialMode);
   const [amount, setAmount] = useState<number | undefined>(undefined);
@@ -44,7 +49,11 @@ export function ContributionModal({
       ? goal.current_amount + safeAmount
       : goal.current_amount - safeAmount;
   const isOverdraft = mode === "withdraw" && safeAmount > goal.current_amount;
-  const isValid = safeAmount > 0 && !isOverdraft;
+  const isAccountOverdraft =
+    mode === "add" &&
+    linkedAccountBalance !== undefined &&
+    safeAmount > linkedAccountBalance;
+  const isValid = safeAmount > 0 && !isOverdraft && !isAccountOverdraft;
 
   const handleConfirm = async () => {
     if (!isValid) return;
@@ -108,13 +117,37 @@ export function ContributionModal({
         </Pressable>
       </View>
 
+      {/* Linked account info */}
+      {linkedAccountName && (
+        <View className="bg-orange-50 rounded-lg p-3 mb-4 flex-row items-center">
+          <Ionicons name="wallet-outline" size={16} color="#F97316" />
+          <Text className="font-sans text-sm text-stone-600 ml-2 flex-1">
+            {mode === "add" ? "Funds from" : "Return to"}{" "}
+            <Text className="font-sans-semibold text-stone-900">
+              {linkedAccountName}
+            </Text>
+            {linkedAccountBalance !== undefined && (
+              <Text className="font-sans text-stone-500">
+                {" "}(bal: {formatCurrency(linkedAccountBalance)})
+              </Text>
+            )}
+          </Text>
+        </View>
+      )}
+
       {/* Amount input */}
       <AmountInput
         label="Amount"
         placeholder="0.00"
         value={amount}
         onChangeValue={setAmount}
-        error={isOverdraft ? "Insufficient funds" : error ?? undefined}
+        error={
+          isOverdraft
+            ? "Insufficient funds"
+            : isAccountOverdraft
+            ? "Exceeds account balance"
+            : error ?? undefined
+        }
       />
 
       {/* Quick amount chips */}

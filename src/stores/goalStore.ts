@@ -2,6 +2,8 @@ import { create } from "zustand";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { Goal, CreateGoalInput, UpdateGoalInput } from "@/src/types";
 import * as goalRepo from "@/src/db/repositories/goalRepo";
+import { useTransactionStore } from "./transactionStore";
+import { useAccountStore } from "./accountStore";
 
 interface GoalState {
   goals: Goal[];
@@ -63,6 +65,10 @@ export const useGoalStore = create<GoalState & GoalActions>(
       set((state) => ({
         goals: state.goals.map((g) => (g.id === id ? updated : g)),
       }));
+      if (updated.account_id) {
+        await useAccountStore.getState().loadAccounts(db);
+        await useTransactionStore.getState().loadTransactions(db);
+      }
       return updated;
     },
 
@@ -71,6 +77,10 @@ export const useGoalStore = create<GoalState & GoalActions>(
       set((state) => ({
         goals: state.goals.map((g) => (g.id === id ? updated : g)),
       }));
+      if (updated.account_id) {
+        await useAccountStore.getState().loadAccounts(db);
+        await useTransactionStore.getState().loadTransactions(db);
+      }
       return updated;
     },
 

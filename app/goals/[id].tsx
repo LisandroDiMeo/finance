@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { useGoals } from "@/src/hooks/useGoals";
+import { useAccountStore } from "@/src/stores/accountStore";
 import { GoalForm } from "@/src/components/goals/GoalForm";
 import { GoalDetail } from "@/src/components/goals/GoalDetail";
 import { ContributionModal } from "@/src/components/goals/ContributionModal";
@@ -14,12 +15,16 @@ export default function GoalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { goals, updateGoal, deleteGoal, contributeFunds, withdrawFunds } =
     useGoals();
+  const accounts = useAccountStore((s) => s.accounts);
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showContribution, setShowContribution] = useState(false);
   const [contributionMode, setContributionMode] = useState<"add" | "withdraw">("add");
 
   const goal = goals.find((g) => g.id === id);
+  const linkedAccount = goal?.account_id
+    ? accounts.find((a) => a.id === goal.account_id)
+    : undefined;
 
   if (!goal) {
     return (
@@ -107,6 +112,7 @@ export default function GoalDetailScreen() {
           setShowContribution(true);
         }}
         onDelete={handleDelete}
+        linkedAccountName={linkedAccount?.name}
       />
 
       {showContribution && (
@@ -121,6 +127,8 @@ export default function GoalDetailScreen() {
           onWithdraw={async (amount) => {
             await withdrawFunds(goal.id, amount);
           }}
+          linkedAccountName={linkedAccount?.name}
+          linkedAccountBalance={linkedAccount?.balance}
         />
       )}
     </SafeAreaView>

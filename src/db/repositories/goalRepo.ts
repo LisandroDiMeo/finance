@@ -6,6 +6,21 @@ import type {
   UpdateGoalInput,
 } from "@/src/types";
 
+async function getOrCreateSavingsCategory(db: SQLiteDatabase): Promise<string> {
+  const existing = await db.getFirstAsync<{ id: string }>(
+    "SELECT id FROM categories WHERE name = 'Savings Goal' AND type = 'expense'"
+  );
+  if (existing) return existing.id;
+
+  const id = randomUUID();
+  await db.runAsync(
+    `INSERT INTO categories (id, name, icon, color, type, is_custom, sort_order)
+     VALUES (?, 'Savings Goal', 'wallet', '#22C55E', 'expense', 0, 99)`,
+    [id]
+  );
+  return id;
+}
+
 export async function getAllGoals(
   db: SQLiteDatabase
 ): Promise<Goal[]> {
@@ -124,6 +139,24 @@ export async function addFunds(
       [amount, id]
     );
 
+    if (existing.account_id) {
+      const categoryId = await getOrCreateSavingsCategory(db);
+      const txnId = randomUUID();
+      const now = new Date().toISOString();
+      const date = now.split("T")[0];
+
+      await db.runAsync(
+        `INSERT INTO transactions (id, account_id, category_id, amount, type, description, date, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'expense', ?, ?, ?, ?)`,
+        [txnId, existing.account_id, categoryId, amount, `Savings: ${existing.name}`, date, now, now]
+      );
+
+      await db.runAsync(
+        "UPDATE accounts SET balance = balance - ?, updated_at = ? WHERE id = ?",
+        [amount, now, existing.account_id]
+      );
+    }
+
     goal = await getGoalById(db, id);
   });
 
@@ -155,6 +188,24 @@ export async function withdrawFunds(
       "UPDATE goals SET current_amount = current_amount - ? WHERE id = ?",
       [amount, id]
     );
+
+    if (existing.account_id) {
+      const categoryId = await getOrCreateSavingsCategory(db);
+      const txnId = randomUUID();
+      const now = new Date().toISOString();
+      const date = now.split("T")[0];
+
+      await db.runAsync(
+        `INSERT INTO transactions (id, account_id, category_id, amount, type, description, date, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'income', ?, ?, ?, ?)`,
+        [txnId, existing.account_id, categoryId, amount, `Goal withdrawal: ${existing.name}`, date, now, now]
+      );
+
+      await db.runAsync(
+        "UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?",
+        [amount, now, existing.account_id]
+      );
+    }
 
     goal = await getGoalById(db, id);
   });
