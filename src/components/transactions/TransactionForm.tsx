@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useEffect, useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Input } from "@/src/components/ui/Input";
+import { AmountInput } from "@/src/components/ui/AmountInput";
 import { Button } from "@/src/components/ui/Button";
 import { Select } from "@/src/components/ui/Select";
 import { CategoryPicker } from "./CategoryPicker";
@@ -125,13 +126,11 @@ export function TransactionForm({
         control={control}
         name="amount"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <AmountInput
             label="Amount"
-            placeholder="0.00"
-            value={value?.toString() ?? ""}
-            onChangeText={(text) => onChange(parseFloat(text) || undefined)}
+            value={value}
+            onChangeValue={onChange}
             onBlur={onBlur}
-            keyboardType="decimal-pad"
             error={errors.amount?.message}
           />
         )}

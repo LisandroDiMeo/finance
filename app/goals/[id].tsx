@@ -17,6 +17,7 @@ export default function GoalDetailScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showContribution, setShowContribution] = useState(false);
+  const [contributionMode, setContributionMode] = useState<"add" | "withdraw">("add");
 
   const goal = goals.find((g) => g.id === id);
 
@@ -97,21 +98,31 @@ export default function GoalDetailScreen() {
 
       <GoalDetail
         goal={goal}
-        onContribute={() => setShowContribution(true)}
+        onContribute={() => {
+          setContributionMode("add");
+          setShowContribution(true);
+        }}
+        onWithdraw={() => {
+          setContributionMode("withdraw");
+          setShowContribution(true);
+        }}
         onDelete={handleDelete}
       />
 
-      <ContributionModal
-        visible={showContribution}
-        onClose={() => setShowContribution(false)}
-        goal={goal}
-        onContribute={async (amount) => {
-          await contributeFunds(goal.id, amount);
-        }}
-        onWithdraw={async (amount) => {
-          await withdrawFunds(goal.id, amount);
-        }}
-      />
+      {showContribution && (
+        <ContributionModal
+          visible
+          onClose={() => setShowContribution(false)}
+          goal={goal}
+          initialMode={contributionMode}
+          onContribute={async (amount) => {
+            await contributeFunds(goal.id, amount);
+          }}
+          onWithdraw={async (amount) => {
+            await withdrawFunds(goal.id, amount);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }

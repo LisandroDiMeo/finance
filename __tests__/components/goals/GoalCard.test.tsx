@@ -3,6 +3,24 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
 import { GoalCard } from "@/src/components/goals/GoalCard";
 import type { Goal } from "@/src/types";
 
+jest.mock("react-native-svg", () => {
+  const RN = require("react-native");
+  const mockComponent = (name: string) => {
+    const C = (props: Record<string, unknown>) => {
+      return RN.createElement
+        ? RN.createElement(RN.View, { testID: name, ...props })
+        : null;
+    };
+    C.displayName = name;
+    return C;
+  };
+  return {
+    __esModule: true,
+    default: mockComponent("svg"),
+    Circle: mockComponent("circle"),
+  };
+});
+
 const mockGoal: Goal = {
   id: "goal-1",
   name: "Emergency Fund",

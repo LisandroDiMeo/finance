@@ -2,6 +2,7 @@ import {
   formatCurrency,
   parseCurrencyInput,
   formatCompactCurrency,
+  isValidAmountInput,
 } from "@/src/utils/currency";
 
 describe("formatCurrency", () => {
@@ -88,5 +89,48 @@ describe("formatCompactCurrency", () => {
     const result = formatCompactCurrency(-1000000);
     expect(result).toContain("-");
     expect(result).toContain("M");
+  });
+});
+
+describe("isValidAmountInput", () => {
+  it("accepts empty string", () => {
+    expect(isValidAmountInput("")).toBe(true);
+  });
+
+  it("accepts whole numbers", () => {
+    expect(isValidAmountInput("15")).toBe(true);
+    expect(isValidAmountInput("0")).toBe(true);
+    expect(isValidAmountInput("99999")).toBe(true);
+  });
+
+  it("accepts numbers with trailing dot", () => {
+    expect(isValidAmountInput("15.")).toBe(true);
+  });
+
+  it("accepts one decimal place", () => {
+    expect(isValidAmountInput("1.5")).toBe(true);
+  });
+
+  it("accepts two decimal places", () => {
+    expect(isValidAmountInput("1.05")).toBe(true);
+    expect(isValidAmountInput("0.99")).toBe(true);
+  });
+
+  it("rejects three or more decimal places", () => {
+    expect(isValidAmountInput("1.990")).toBe(false);
+    expect(isValidAmountInput("1.123")).toBe(false);
+  });
+
+  it("rejects letters", () => {
+    expect(isValidAmountInput("abc")).toBe(false);
+    expect(isValidAmountInput("12a")).toBe(false);
+  });
+
+  it("rejects negative signs", () => {
+    expect(isValidAmountInput("-5")).toBe(false);
+  });
+
+  it("rejects multiple dots", () => {
+    expect(isValidAmountInput("1.2.3")).toBe(false);
   });
 });

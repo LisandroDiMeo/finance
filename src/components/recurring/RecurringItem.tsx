@@ -12,27 +12,40 @@ interface RecurringItemProps {
 
 export function RecurringItem({ recurring, onPress }: RecurringItemProps) {
   const isIncome = recurring.type === "income";
+  const isActive = recurring.is_active !== 0;
   const monthly = getMonthlyTotal(recurring.amount, recurring.frequency);
 
   return (
     <Pressable
       className="bg-surface flex-row items-center px-4 py-3"
+      style={!isActive ? { opacity: 0.5 } : undefined}
       onPress={onPress}
     >
       <View className="w-10 h-10 rounded-full items-center justify-center mr-3 bg-stone-100">
         <Ionicons name="repeat" size={20} color="#78716C" />
       </View>
       <View className="flex-1">
-        <Text
-          className="font-sans-medium text-base text-stone-900"
-          numberOfLines={1}
-        >
-          {recurring.description}
-        </Text>
+        <View className="flex-row items-center" style={{ gap: 6 }}>
+          <Text
+            className="font-sans-medium text-base text-stone-900"
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
+            {recurring.description}
+          </Text>
+          {!isActive && (
+            <View className="bg-stone-200 rounded px-1.5 py-0.5">
+              <Text className="font-sans-medium text-xs text-stone-500">
+                Inactive
+              </Text>
+            </View>
+          )}
+        </View>
         <Text className="font-sans text-xs text-stone-500">
           {formatFrequency(recurring.frequency)}
-          {" · Next: "}
-          {formatDateShort(recurring.next_date)}
+          {isActive && (
+            <>{" · Next: "}{formatDateShort(recurring.next_date)}</>
+          )}
         </Text>
       </View>
       <View className="items-end">

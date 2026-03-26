@@ -2,6 +2,7 @@ import { View, ScrollView } from "react-native";
 import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/src/components/ui/Input";
+import { AmountInput } from "@/src/components/ui/AmountInput";
 import { Button } from "@/src/components/ui/Button";
 import { Select } from "@/src/components/ui/Select";
 import { accountSchema, type AccountFormData } from "@/src/utils/validation";
@@ -79,14 +80,13 @@ export function AccountForm({ account, onSubmit, isLoading }: AccountFormProps) 
         control={control}
         name="balance"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <AmountInput
             label="Initial Balance"
-            placeholder="0.00"
-            value={value?.toString() ?? ""}
-            onChangeText={(text) => onChange(parseFloat(text) || 0)}
+            value={value}
+            onChangeValue={(v) => onChange(v ?? 0)}
             onBlur={onBlur}
-            keyboardType="decimal-pad"
             error={errors.balance?.message}
+            fallback={0}
           />
         )}
       />

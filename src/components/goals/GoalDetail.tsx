@@ -11,10 +11,11 @@ import type { Goal } from "@/src/types";
 interface GoalDetailProps {
   goal: Goal;
   onContribute: () => void;
+  onWithdraw: () => void;
   onDelete: () => void;
 }
 
-export function GoalDetail({ goal, onContribute, onDelete }: GoalDetailProps) {
+export function GoalDetail({ goal, onContribute, onWithdraw, onDelete }: GoalDetailProps) {
   const progress =
     goal.target_amount > 0 ? goal.current_amount / goal.target_amount : 0;
   const isCompleted = goal.current_amount >= goal.target_amount;
@@ -78,7 +79,7 @@ export function GoalDetail({ goal, onContribute, onDelete }: GoalDetailProps) {
           <Button title="Add Funds" onPress={onContribute} />
         </View>
         <View className="flex-1">
-          <Button title="Withdraw" variant="outline" onPress={onContribute} />
+          <Button title="Withdraw" variant="outline" onPress={onWithdraw} />
         </View>
       </View>
 

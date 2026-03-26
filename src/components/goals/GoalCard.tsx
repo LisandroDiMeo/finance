@@ -1,5 +1,6 @@
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import Svg, { Circle } from "react-native-svg";
 import { Badge } from "@/src/components/ui/Badge";
 import { formatCompactCurrency } from "@/src/utils/currency";
 import { formatDateShort } from "@/src/utils/date";
@@ -23,101 +24,50 @@ export function CircularProgress({
   const clamped = Number.isFinite(progress)
     ? Math.min(Math.max(progress, 0), 1)
     : 0;
-  const halfSize = size / 2;
-  const innerSize = size - strokeWidth * 2;
   const ringColor = completed ? "#22C55E" : color;
   const percentage = Math.round(clamped * 100);
 
-  // Rotation for the right and left halves
-  const rightRotation = clamped <= 0.5 ? clamped * 360 : 180;
-  const leftRotation = clamped > 0.5 ? (clamped - 0.5) * 360 : 0;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference * (1 - clamped);
 
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: halfSize,
-        borderWidth: strokeWidth,
-        borderColor: "#E7E5E4",
-      }}
-    >
-      {/* Right half clip */}
-      <View
-        style={{
-          position: "absolute",
-          top: -strokeWidth,
-          right: -strokeWidth,
-          width: halfSize,
-          height: size,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            width: size,
-            height: size,
-            borderRadius: halfSize,
-            borderWidth: strokeWidth,
-            borderColor: ringColor,
-            borderLeftColor: "transparent",
-            borderBottomColor: "transparent",
-            transform: [{ rotate: `${rightRotation}deg` }],
-          }}
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Svg width={size} height={size} style={{ position: "absolute" }}>
+        {/* Background track */}
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="#E7E5E4"
+          strokeWidth={strokeWidth}
+          fill="none"
         />
-      </View>
-
-      {/* Left half clip (only visible > 50%) */}
-      {clamped > 0.5 && (
-        <View
-          style={{
-            position: "absolute",
-            top: -strokeWidth,
-            left: -strokeWidth,
-            width: halfSize,
-            height: size,
-            overflow: "hidden",
-          }}
+        {/* Progress arc */}
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={ringColor}
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          rotation={-90}
+          origin={`${size / 2}, ${size / 2}`}
+        />
+      </Svg>
+      {completed ? (
+        <Ionicons name="checkmark" size={size * 0.35} color="#22C55E" />
+      ) : (
+        <Text
+          className="font-sans-bold text-stone-900"
+          style={{ fontSize: size * 0.2 }}
         >
-          <View
-            style={{
-              width: size,
-              height: size,
-              borderRadius: halfSize,
-              borderWidth: strokeWidth,
-              borderColor: ringColor,
-              borderRightColor: "transparent",
-              borderTopColor: "transparent",
-              transform: [{ rotate: `${leftRotation}deg` }],
-              left: -halfSize,
-            }}
-          />
-        </View>
+          {percentage}%
+        </Text>
       )}
-
-      {/* Center content */}
-      <View
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {completed ? (
-          <Ionicons name="checkmark" size={size * 0.35} color="#22C55E" />
-        ) : (
-          <Text
-            className="font-sans-bold text-stone-900"
-            style={{ fontSize: size * 0.2 }}
-          >
-            {percentage}%
-          </Text>
-        )}
-      </View>
     </View>
   );
 }

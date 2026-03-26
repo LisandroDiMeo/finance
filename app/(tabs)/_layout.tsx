@@ -5,10 +5,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { HapticTab } from "@/components/haptic-tab";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useRecurringProcessor } from "@/src/hooks/useRecurring";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme ?? "light"];
+
+  // Process due recurring transactions once per day on app load
+  useRecurringProcessor();
 
   return (
     <Tabs

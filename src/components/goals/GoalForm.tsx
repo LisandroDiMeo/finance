@@ -3,6 +3,7 @@ import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
 import { Input } from "@/src/components/ui/Input";
+import { AmountInput } from "@/src/components/ui/AmountInput";
 import { Button } from "@/src/components/ui/Button";
 import { Select } from "@/src/components/ui/Select";
 import { goalSchema, type GoalFormData } from "@/src/utils/validation";
@@ -87,14 +88,13 @@ export function GoalForm({ goal, accounts, onSubmit, isLoading }: GoalFormProps)
         control={control}
         name="target_amount"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <AmountInput
             label="Target Amount"
-            placeholder="0.00"
-            value={value?.toString() ?? ""}
-            onChangeText={(text) => onChange(parseFloat(text) || 0)}
+            value={value}
+            onChangeValue={(v) => onChange(v ?? 0)}
             onBlur={onBlur}
-            keyboardType="decimal-pad"
             error={errors.target_amount?.message}
+            fallback={0}
           />
         )}
       />
@@ -104,14 +104,13 @@ export function GoalForm({ goal, accounts, onSubmit, isLoading }: GoalFormProps)
           control={control}
           name="current_amount"
           render={({ field: { onChange, onBlur, value } }) => (
-            <Input
+            <AmountInput
               label="Starting Amount"
-              placeholder="0.00"
-              value={value?.toString() ?? ""}
-              onChangeText={(text) => onChange(parseFloat(text) || 0)}
+              value={value}
+              onChangeValue={(v) => onChange(v ?? 0)}
               onBlur={onBlur}
-              keyboardType="decimal-pad"
               error={errors.current_amount?.message}
+              fallback={0}
             />
           )}
         />

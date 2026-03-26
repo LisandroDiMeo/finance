@@ -65,4 +65,29 @@ describe("ContributionModal", () => {
     render(<ContributionModal {...defaultProps} />);
     expect(screen.getByText("Amount")).toBeTruthy();
   });
+
+  it("opens in withdraw mode when initialMode is withdraw", () => {
+    render(<ContributionModal {...defaultProps} initialMode="withdraw" />);
+    // Withdraw button text should appear with its styling (active state)
+    expect(screen.getByText("Withdraw")).toBeTruthy();
+    // The confirm button should show "Withdraw Funds" (not "Add Funds")
+    expect(screen.getByText("Withdraw Funds")).toBeTruthy();
+  });
+
+  it("defaults to add mode when no initialMode", () => {
+    render(<ContributionModal {...defaultProps} />);
+    expect(screen.getAllByText(/Add Funds/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("switches mode and clears state when toggling", () => {
+    render(<ContributionModal {...defaultProps} />);
+    // Select a quick amount
+    fireEvent.press(screen.getByText("$100"));
+    expect(screen.getByText("Current")).toBeTruthy();
+
+    // Switch to withdraw mode — amount should reset
+    fireEvent.press(screen.getByText("Withdraw"));
+    // Projected balance should not show (amount was cleared)
+    expect(screen.queryByText("Current")).toBeNull();
+  });
 });

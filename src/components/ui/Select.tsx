@@ -65,7 +65,7 @@ export function Select({
             <FlatList
               data={options}
               keyExtractor={(item) => item.value}
-              contentContainerStyle={{ paddingBottom: 32 }}
+              contentContainerStyle={{ paddingBottom: 48 }}
               renderItem={({ item }) => (
                 <Pressable
                   className="px-4 py-3 flex-row items-center justify-between border-b border-stone-100"

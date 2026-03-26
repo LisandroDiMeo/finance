@@ -33,8 +33,18 @@ export function formatCurrency(
 }
 
 export function parseCurrencyInput(input: string): number | null {
-  // Remove currency symbols, commas, spaces
-  const cleaned = input.replace(/[^0-9.\-]/g, "");
+  // If the input uses comma as decimal separator (e.g. "15,99" or "1.234,56"),
+  // normalize to period-based format
+  let normalized = input;
+  const lastComma = input.lastIndexOf(",");
+  const lastDot = input.lastIndexOf(".");
+  if (lastComma > lastDot) {
+    // Comma is the decimal separator — remove dots (thousand seps), replace comma with dot
+    normalized = input.replace(/\./g, "").replace(",", ".");
+  }
+
+  // Remove currency symbols, remaining commas (thousand separators), spaces
+  const cleaned = normalized.replace(/[^0-9.\-]/g, "");
 
   if (cleaned === "" || cleaned === "-" || cleaned === ".") {
     return null;
@@ -42,6 +52,14 @@ export function parseCurrencyInput(input: string): number | null {
 
   const parsed = parseFloat(cleaned);
   return isNaN(parsed) ? null : parsed;
+}
+
+/**
+ * Returns true if the text is a valid partial amount input: digits with at most
+ * one decimal point and up to 2 decimal places. Empty string is valid.
+ */
+export function isValidAmountInput(text: string): boolean {
+  return /^\d*\.?\d{0,2}$/.test(text);
 }
 
 export function formatCompactCurrency(

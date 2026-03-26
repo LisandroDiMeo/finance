@@ -1,8 +1,8 @@
 import { View, Text, Pressable } from "react-native";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Modal } from "@/src/components/ui/Modal";
-import { Input } from "@/src/components/ui/Input";
 import { Button } from "@/src/components/ui/Button";
+import { AmountInput } from "@/src/components/ui/AmountInput";
 import { formatCurrency } from "@/src/utils/currency";
 import type { Goal } from "@/src/types";
 
@@ -12,6 +12,7 @@ interface ContributionModalProps {
   visible: boolean;
   onClose: () => void;
   goal: Goal;
+  initialMode?: "add" | "withdraw";
   onContribute: (amount: number) => Promise<void>;
   onWithdraw: (amount: number) => Promise<void>;
 }
@@ -20,21 +21,30 @@ export function ContributionModal({
   visible,
   onClose,
   goal,
+  initialMode = "add",
   onContribute,
   onWithdraw,
 }: ContributionModalProps) {
-  const [mode, setMode] = useState<"add" | "withdraw">("add");
-  const [amountText, setAmountText] = useState("");
+  const [mode, setMode] = useState<"add" | "withdraw">(initialMode);
+  const [amount, setAmount] = useState<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const amount = parseFloat(amountText) || 0;
+  useEffect(() => {
+    if (visible) {
+      setMode(initialMode);
+      setAmount(undefined);
+      setError(null);
+    }
+  }, [visible, initialMode]);
+
+  const safeAmount = amount ?? 0;
   const projectedBalance =
     mode === "add"
-      ? goal.current_amount + amount
-      : goal.current_amount - amount;
-  const isOverdraft = mode === "withdraw" && amount > goal.current_amount;
-  const isValid = amount > 0 && !isOverdraft;
+      ? goal.current_amount + safeAmount
+      : goal.current_amount - safeAmount;
+  const isOverdraft = mode === "withdraw" && safeAmount > goal.current_amount;
+  const isValid = safeAmount > 0 && !isOverdraft;
 
   const handleConfirm = async () => {
     if (!isValid) return;
@@ -42,11 +52,11 @@ export function ContributionModal({
     setError(null);
     try {
       if (mode === "add") {
-        await onContribute(amount);
+        await onContribute(safeAmount);
       } else {
-        await onWithdraw(amount);
+        await onWithdraw(safeAmount);
       }
-      setAmountText("");
+      setAmount(undefined);
       onClose();
     } catch (e) {
       setError((e as Error).message);
@@ -56,10 +66,16 @@ export function ContributionModal({
   };
 
   const handleClose = () => {
-    setAmountText("");
+    setAmount(undefined);
     setError(null);
     setMode("add");
     onClose();
+  };
+
+  const handleModeSwitch = (newMode: "add" | "withdraw") => {
+    setMode(newMode);
+    setAmount(undefined);
+    setError(null);
   };
 
   return (
@@ -67,21 +83,25 @@ export function ContributionModal({
       {/* Mode toggle */}
       <View className="flex-row bg-stone-100 rounded-lg p-1 mb-4">
         <Pressable
-          className={`flex-1 py-2 rounded-md items-center ${mode === "add" ? "bg-white shadow-sm" : ""}`}
-          onPress={() => setMode("add")}
+          className="flex-1 py-2 rounded-md items-center"
+          style={mode === "add" ? { backgroundColor: "#fff", shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 } : undefined}
+          onPress={() => handleModeSwitch("add")}
         >
           <Text
-            className={`font-sans-semibold text-sm ${mode === "add" ? "text-primary" : "text-stone-500"}`}
+            className="font-sans-semibold text-sm"
+            style={{ color: mode === "add" ? "#F97316" : "#78716c" }}
           >
             Add Funds
           </Text>
         </Pressable>
         <Pressable
-          className={`flex-1 py-2 rounded-md items-center ${mode === "withdraw" ? "bg-white shadow-sm" : ""}`}
-          onPress={() => setMode("withdraw")}
+          className="flex-1 py-2 rounded-md items-center"
+          style={mode === "withdraw" ? { backgroundColor: "#fff", shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 } : undefined}
+          onPress={() => handleModeSwitch("withdraw")}
         >
           <Text
-            className={`font-sans-semibold text-sm ${mode === "withdraw" ? "text-primary" : "text-stone-500"}`}
+            className="font-sans-semibold text-sm"
+            style={{ color: mode === "withdraw" ? "#F97316" : "#78716c" }}
           >
             Withdraw
           </Text>
@@ -89,40 +109,41 @@ export function ContributionModal({
       </View>
 
       {/* Amount input */}
-      <Input
+      <AmountInput
         label="Amount"
         placeholder="0.00"
-        value={amountText}
-        onChangeText={setAmountText}
-        keyboardType="decimal-pad"
+        value={amount}
+        onChangeValue={setAmount}
         error={isOverdraft ? "Insufficient funds" : error ?? undefined}
       />
 
       {/* Quick amount chips */}
       <View className="flex-row flex-wrap gap-2 mb-4">
-        {QUICK_AMOUNTS.map((quickAmount) => (
-          <Pressable
-            key={quickAmount}
-            className={`px-3 py-1.5 rounded-full border ${
-              amount === quickAmount
-                ? "border-primary bg-primary/10"
-                : "border-stone-300"
-            }`}
-            onPress={() => setAmountText(quickAmount.toString())}
-          >
-            <Text
-              className={`font-sans-medium text-sm ${
-                amount === quickAmount ? "text-primary" : "text-stone-600"
-              }`}
+        {QUICK_AMOUNTS.map((quickAmount) => {
+          const selected = safeAmount === quickAmount;
+          return (
+            <Pressable
+              key={quickAmount}
+              className="px-3 py-1.5 rounded-full border"
+              style={{
+                borderColor: selected ? "#F97316" : "#D6D3D1",
+                backgroundColor: selected ? "rgba(249,115,22,0.1)" : "transparent",
+              }}
+              onPress={() => setAmount(quickAmount)}
             >
-              ${quickAmount}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                className="font-sans-medium text-sm"
+                style={{ color: selected ? "#F97316" : "#57534e" }}
+              >
+                ${quickAmount}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {/* Projected balance */}
-      {amount > 0 && (
+      {safeAmount > 0 && (
         <View className="bg-stone-50 rounded-lg p-3 mb-4">
           <View className="flex-row justify-between mb-1">
             <Text className="font-sans text-sm text-stone-500">Current</Text>
@@ -133,7 +154,8 @@ export function ContributionModal({
           <View className="flex-row justify-between">
             <Text className="font-sans text-sm text-stone-500">After</Text>
             <Text
-              className={`font-sans-bold text-sm ${isOverdraft ? "text-danger" : "text-stone-900"}`}
+              className="font-sans-bold text-sm"
+              style={{ color: isOverdraft ? "#EF4444" : "#1c1917" }}
             >
               {formatCurrency(projectedBalance)}
             </Text>
@@ -144,8 +166,8 @@ export function ContributionModal({
       <Button
         title={
           mode === "add"
-            ? `Add ${amount > 0 ? formatCurrency(amount) : "Funds"}`
-            : `Withdraw ${amount > 0 ? formatCurrency(amount) : "Funds"}`
+            ? `Add ${safeAmount > 0 ? formatCurrency(safeAmount) : "Funds"}`
+            : `Withdraw ${safeAmount > 0 ? formatCurrency(safeAmount) : "Funds"}`
         }
         onPress={handleConfirm}
         loading={isLoading}
